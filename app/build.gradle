@@ -1,0 +1,49 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Payload: module :payload biên dịch ra classes.dex, được copy vào assets/payload.dex của app.
+def payloadApk = project(':payload').layout.buildDirectory.file('outputs/apk/debug/payload-debug.apk')
+def payloadOut = layout.buildDirectory.dir('generated/payload')
+
+tasks.register('copyPayloadDex', Copy) {
+    dependsOn ':payload:assembleDebug'
+    from({ zipTree(payloadApk.get().asFile) }) {
+        include 'classes.dex'
+        rename 'classes.dex', 'payload.dex'
+    }
+    into payloadOut
+}
+
+android {
+    namespace 'app.clonex'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'app.clonex'
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    sourceSets {
+        main {
+            assets.srcDir(files(payloadOut) { builtBy 'copyPayloadDex' })
+        }
+    }
+}
+
+tasks.matching { it.name == 'preBuild' }.configureEach { dependsOn 'copyPayloadDex' }

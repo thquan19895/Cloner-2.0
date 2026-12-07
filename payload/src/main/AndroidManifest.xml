@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Module này chỉ để biên dịch ra classes.dex; dex được chèn vào APK bản sao. -->
+    <application android:hasCode="true" android:label="payload" />
+</manifest>
